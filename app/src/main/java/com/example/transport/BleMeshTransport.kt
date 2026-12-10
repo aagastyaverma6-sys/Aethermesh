@@ -343,7 +343,7 @@ class BleMeshTransport(
                     buf.clear()
                     buf.append(remainder)
                     if (frame.isNotEmpty()) {
-                        val label = if (hypRangeEnabled) "HYPRANGE-GATT" else "BLE-GATT"
+                        val label = if (hypRangeEnabled) "BLE Coded PHY" else "BLE GATT"
                         onPacketReceived(frame, label, device.address)
                     }
                 } else if (buf.length > 8192) {

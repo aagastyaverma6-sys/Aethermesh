@@ -159,7 +159,7 @@ class BtClassicMeshTransport(
         acceptJob = scope.launch(Dispatchers.IO) {
             try {
                 val server = btAdapter.listenUsingInsecureRfcommWithServiceRecord(
-                    "AetherMeshClassic",
+                    "AetherClassic",
                     AETHER_BT_CLASSIC_UUID
                 )
                 serverSocket = server
@@ -195,7 +195,7 @@ class BtClassicMeshTransport(
                     val line = reader.readLine() ?: break
                     val clean = line.trim()
                     if (clean.isEmpty()) continue
-                    if (clean.contains("\"AETHER_BT_HELLO\"")) {
+                    if (clean.contains("\"WREN_BT_HELLO\"") || clean.contains("\"AETHER_BT_HELLO\"")) {
                         runCatching {
                             val obj = JSONObject(clean)
                             val peerId = obj.optString("nodeId")
@@ -215,7 +215,7 @@ class BtClassicMeshTransport(
                             }
                         }
                     } else {
-                        onPacketReceived(clean, "BT-CLASSIC", addr)
+                        onPacketReceived(clean, "BT Classic", addr)
                     }
                 }
             }
@@ -231,7 +231,6 @@ class BtClassicMeshTransport(
 
     @SuppressLint("MissingPermission")
     private fun probeBondedAndDiscover(btAdapter: BluetoothAdapter) {
-        // Check bonded phones / tablets / computers for live AetherMeshSPP servers
         scope.launch(Dispatchers.IO) {
             val bonded = try {
                 btAdapter.bondedDevices.orEmpty()
@@ -248,7 +247,6 @@ class BtClassicMeshTransport(
             }
         }
 
-        // Kick off active Classic discovery burst for nearby phones/tablets
         try {
             if (btAdapter.isDiscovering) {
                 btAdapter.cancelDiscovery()
@@ -294,7 +292,6 @@ class BtClassicMeshTransport(
                 )
             )
         } catch (_: Exception) {
-            // Remote device does not currently expose AetherMeshClassic SPP
         } finally {
             try {
                 sock?.close()

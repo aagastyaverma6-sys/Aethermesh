@@ -1,18 +1,17 @@
 <resources>
     <string name="app_name">Aether-Mesh</string>
-    <string name="app_subtitle">LIQUID GLASS MULTI-RADIO MESH COMMAND</string>
-    <string name="tab_radar">Mesh</string>
-    <string name="tab_telemetry">Telemetry</string>
-    <string name="tab_acoustic">Acoustic</string>
-    <string name="tab_ai">Medic AI</string>
-    <string name="btn_add_node">+ Node</string>
-    <string name="btn_blackout">Blackout</string>
-    <string name="btn_broadcast_sos">BROADCAST SOS PACKET</string>
-    <string name="btn_transmit_audio">TRANSMIT AUDIO PULSE</string>
-    <string name="btn_abort_audio">ABORT PULSE</string>
-    <string name="cd_radar_canvas">Interactive multi-radio mesh network radar map</string>
-    <string name="cd_waveform_canvas">Acoustic FSK audio waveform visualizer</string>
-    <string name="cd_battery_saver">Toggle battery saver mode</string>
-    <string name="cd_send_triage">Send survival triage query</string>
-    <string name="cd_clear_ai">Reset AI triage session</string>
+    <string name="tab_chat">Chat</string>
+    <string name="tab_network">Network</string>
+    <string name="tab_packets">Packets</string>
+    <string name="tab_audio">Audio</string>
+    <string name="btn_broadcast_sos">Send SOS alert</string>
+    <string name="btn_transmit_audio">Play audio signal</string>
+    <string name="btn_abort_audio">Stop</string>
+    <string name="cd_radar_canvas">Interactive nearby device map</string>
+    <string name="cd_waveform_canvas">Audio tone waveform</string>
+    <string name="cd_battery_saver">Toggle power saver</string>
+    <string name="cd_send_message">Send message</string>
+    <string name="cd_clear_chat">Clear conversation</string>
+    <string name="cd_voice_mic">Toggle voice input</string>
+    <string name="cd_stop_speaking">Stop speaking</string>
 </resources>

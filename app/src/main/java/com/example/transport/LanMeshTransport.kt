@@ -59,7 +59,7 @@ class LanMeshTransport(
 
         try {
             val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-            multicastLock = wifiManager?.createMulticastLock("aether_mesh_lan")?.apply {
+            multicastLock = wifiManager?.createMulticastLock("aether_lan")?.apply {
                 setReferenceCounted(false)
                 acquire()
             }
@@ -114,7 +114,8 @@ class LanMeshTransport(
                         val senderIp = packet.address?.hostAddress ?: continue
                         val raw = String(packet.data, 0, packet.length, Charsets.UTF_8)
                         val json = JSONObject(raw)
-                        if (json.optString("kind") == "AETHER_BEACON") {
+                        val kind = json.optString("kind")
+                        if (kind == "WREN_BEACON" || kind == "AETHER_BEACON") {
                             val peerId = json.optString("nodeId")
                             if (peerId.isNotBlank() && peerId != selfNodeId) {
                                 val peerName = json.optString("name", peerId)

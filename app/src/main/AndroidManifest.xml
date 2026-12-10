@@ -2,20 +2,23 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Network, Wi-Fi Direct, & Local Wi-Fi / Hotspot LAN Mesh Discovery -->
+    <!-- Local network, hotspot, and Wi-Fi Direct discovery -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
-    <!-- Android 13+ (API 33+) Wi-Fi Direct Nearby Devices permission (never used for location) -->
+    <!-- Microphone for push-to-talk and hands-free voice input -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Android 13+ nearby Wi-Fi Direct permission (never used for location) -->
     <uses-permission
         android:name="android.permission.NEARBY_WIFI_DEVICES"
         android:usesPermissionFlags="neverForLocation"
         tools:targetApi="tiramisu" />
 
-    <!-- Legacy Bluetooth permissions for Android 11 (API 30) and lower -->
+    <!-- Bluetooth permissions for Android 11 and lower -->
     <uses-permission
         android:name="android.permission.BLUETOOTH"
         android:maxSdkVersion="30" />
@@ -23,12 +26,15 @@
         android:name="android.permission.BLUETOOTH_ADMIN"
         android:maxSdkVersion="30" />
 
-    <!-- Location only required on Android 12L (API 32) and lower for BLE / Wi-Fi Direct discovery -->
+    <!-- Location only required on Android 12L and lower for BLE / Wi-Fi Direct scans -->
+    <uses-permission
+        android:name="android.permission.ACCESS_COARSE_LOCATION"
+        android:maxSdkVersion="32" />
     <uses-permission
         android:name="android.permission.ACCESS_FINE_LOCATION"
         android:maxSdkVersion="32" />
 
-    <!-- Android 12+ (API 31+) Nearby Devices Bluetooth permissions (never used for location) -->
+    <!-- Android 12+ Nearby Devices Bluetooth permissions -->
     <uses-permission
         android:name="android.permission.BLUETOOTH_SCAN"
         android:usesPermissionFlags="neverForLocation"
@@ -44,6 +50,9 @@
         android:required="false" />
     <uses-feature
         android:name="android.hardware.wifi.direct"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.microphone"
         android:required="false" />
 
     <application

@@ -18,21 +18,17 @@ object MeshRouter {
         batteryPct: Int = 100
     ): MeshNode = MeshNode(
         id = selfId,
-        label = "$selfName [YOU]",
+        label = "$selfName (You)",
         role = NodeRole.SELF,
         xKm = 0.0f,
         yKm = 0.0f,
         isOnline = true,
         batteryPct = batteryPct,
         signalDbm = -30,
-        transport = "HOST",
+        transport = "Host",
         distanceMeters = 0f
     )
 
-    /**
-     * Converts a real RSSI value (dBm) into an approximate distance in meters.
-     * BLE 5 Coded PHY (HypRange) uses a longer sensitivity curve (down to -103 dBm).
-     */
     fun estimateDistanceMetersFromRssi(
         rssiDbm: Int,
         txPowerAt1m: Int = -59,
@@ -43,10 +39,6 @@ object MeshRouter {
         return 10.0.pow(ratio).toFloat().coerceIn(0.5f, 4500f)
     }
 
-    /**
-     * Deterministically places a real discovered peer onto the radar grid using its node ID bearing
-     * and real estimated distance (scaled visibly within the 5 km tactical radar).
-     */
     fun computePeerRadarPosition(
         nodeId: String,
         distanceMeters: Float

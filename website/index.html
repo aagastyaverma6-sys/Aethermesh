@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aether-Mesh — Zero-Infrastructure Tactical Mesh &amp; Offline AI Command</title>
-  <meta name="description" content="Zero-infrastructure tactical emergency mesh networking, HypRange BLE 5+ Coded PHY, AES-128-CBC encryption, Acoustic FSK modem, and Firebase AI field triage for Android." />
+  <title>Aether-Mesh — Local Peer Network &amp; On-Device GGUF</title>
+  <meta name="description" content="Direct device-to-device messaging over LAN, BLE, Bluetooth Classic, Wi-Fi Direct, and audio FSK paired with on-device GGUF text generation and speech." />
   <link rel="icon" type="image/png" href="assets/aether-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,233 +12,181 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="ambient-field" aria-hidden="true">
-    <div class="ambient-orb orb-emerald"></div>
-    <div class="ambient-orb orb-cyan"></div>
-    <div class="ambient-orb orb-violet"></div>
-  </div>
-  <div class="grid-overlay" aria-hidden="true"></div>
-
-  <!-- Top Liquid Glass Header -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="#top" class="brand">
         <img src="assets/aether-icon.png" alt="Aether-Mesh icon" class="brand-icon" />
         <div class="brand-text">
           <span class="brand-name">Aether-Mesh</span>
-          <span class="brand-tag">v1.0 • COM.AETHERMESH.TACTICAL</span>
+          <span class="brand-tag">Offline Android Tool</span>
         </div>
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#playground">Radar Lab</a>
-        <a href="#radios">4-Radio Stack</a>
-        <a href="#crypto-audio">Crypto &amp; FSK</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#pairing">Quick Start</a>
+        <a href="#playground">Network</a>
+        <a href="#radios">Radios</a>
+        <a href="#crypto-audio">Packets &amp; Audio</a>
+        <a href="#runtime">Local Model</a>
       </nav>
 
       <div class="header-actions">
         <a href="../README.md" class="btn btn-ghost">Docs</a>
-        <a href="../aether-mesh-debug.apk" download="aether-mesh-debug.apk" class="btn btn-primary">
-          <span class="dot-live" aria-hidden="true"></span>
-          Download APK
-        </a>
+        <a href="#playground" class="btn btn-primary">Try Labs</a>
       </div>
     </div>
   </header>
 
   <main id="top">
-    <!-- Hero Section -->
     <section class="hero container">
       <div class="hero-copy">
-        <div class="eyebrow-pill">
-          <span class="pill-badge">OFFLINE-FIRST</span>
-          <span>Android 7–16 • AGSL Liquid Glass • Multi-Radio P2P</span>
-        </div>
-
-        <h1>
-          Zero-infrastructure mesh<br />
-          built for <span class="gradient-ink">real radios.</span>
-        </h1>
-
+        <span class="eyebrow-tag">Offline-first · Zero external requests</span>
+        <h1>Direct radio links and local GGUF inference.</h1>
         <p class="hero-lead">
-          Connect phones and tablets directly without cell towers or routers. Aether-Mesh fuses
-          <strong>LAN/Hotspot TCP</strong>, <strong>HypRange BLE 5+ Coded PHY</strong>,
-          <strong>Bluetooth Classic RFCOMM</strong>, and <strong>Wi-Fi Direct</strong> under
-          AES-128-CBC encryption, an Acoustic FSK audio modem, and Firebase AI field triage.
+          Aether-Mesh handles device-to-device messaging over LAN, Bluetooth Low Energy,
+          Bluetooth Classic, Wi-Fi Direct, and audio FSK alongside native in-process GGUF
+          model execution and offline speech.
         </p>
 
         <div class="hero-cta">
-          <a href="../aether-mesh-debug.apk" download="aether-mesh-debug.apk" class="btn btn-primary btn-lg">
-            Download Android APK (21 MB)
-          </a>
-          <a href="#playground" class="btn btn-glass btn-lg">
-            Launch Live Lab &darr;
-          </a>
+          <a href="#playground" class="btn btn-primary btn-lg">Open Network Lab</a>
+          <a href="#crypto-audio" class="btn btn-secondary btn-lg">Packets &amp; Audio</a>
         </div>
 
         <div class="spec-strip">
           <div class="spec-item">
-            <span class="spec-k">RADIOS</span>
-            <span class="spec-v">4 Hardware Transports</span>
+            <span class="spec-k">Local Model</span>
+            <span class="spec-v">llama.cpp NDK (GGUF) + Room SQLite</span>
           </div>
           <div class="spec-item">
-            <span class="spec-k">ENCRYPTION</span>
+            <span class="spec-k">Voice</span>
+            <span class="spec-v">On-device STT + Offline TTS</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-k">Encryption</span>
             <span class="spec-v">AES-128-CBC + Random IV</span>
           </div>
           <div class="spec-item">
-            <span class="spec-k">FALLBACK</span>
-            <span class="spec-v">44.1 kHz Audio FSK + Morse</span>
-          </div>
-          <div class="spec-item">
-            <span class="spec-k">OPTICS</span>
-            <span class="spec-v">API 33+ AGSL Refraction</span>
+            <span class="spec-k">Transports</span>
+            <span class="spec-v">LAN, BLE, BT Classic, Wi-Fi Direct, Audio</span>
           </div>
         </div>
       </div>
 
-      <!-- Hero Cupertino Liquid Glass App Showcase Card -->
-      <div class="hero-card-wrap">
-        <div class="liquid-card hero-card">
-          <div class="card-bar">
-            <div class="bar-left">
-              <span class="led led-emerald"></span>
-              <span class="mono-label">AETHER-MESH // HUD PREVIEW</span>
-            </div>
-            <span class="chip chip-violet">HYPRANGE S=8</span>
-          </div>
+      <div class="card hero-card">
+        <div class="card-bar">
+          <span class="mono-label">Node overview</span>
+          <span class="status-pill status-green">Offline ready</span>
+        </div>
 
-          <div class="hero-icon-stage">
-            <img src="assets/aether-icon.png" alt="Aether-Mesh Cupertino crystal icon" class="hero-app-icon" />
-            <div class="hero-device-meta">
-              <div class="meta-title">Phone &harr; Tablet Direct Mesh</div>
-              <div class="meta-sub">Real hardware discovery • Zero fake radar nodes</div>
-            </div>
+        <div class="hero-icon-stage">
+          <img src="assets/aether-icon.png" alt="Aether-Mesh app icon" class="hero-app-icon" />
+          <div>
+            <div class="meta-title">Phone &amp; Tablet Direct Link</div>
+            <div class="meta-sub">Shows only discovered peers</div>
           </div>
+        </div>
 
-          <div class="mini-matrix">
-            <div class="mini-radio active-emerald">
-              <span class="mini-title">LAN / HOTSPOT</span>
-              <span class="mini-sub">UDP :45872 &bull; TCP :45873</span>
-            </div>
-            <div class="mini-radio active-violet">
-              <span class="mini-title">HYPRANGE BLE 5+</span>
-              <span class="mini-sub">Coded PHY &bull; 1.45&times; Horizon</span>
-            </div>
-            <div class="mini-radio active-cyan">
-              <span class="mini-title">BT CLASSIC</span>
-              <span class="mini-sub">RFCOMM SPP AE76</span>
-            </div>
-            <div class="mini-radio active-amber">
-              <span class="mini-title">WI-FI DIRECT</span>
-              <span class="mini-sub">WifiP2pManager P2P</span>
-            </div>
+        <div class="mini-matrix">
+          <div class="mini-radio">
+            <span class="mini-title">LAN / Hotspot</span>
+            <span class="mini-sub">UDP :45872 · TCP :45873</span>
           </div>
+          <div class="mini-radio">
+            <span class="mini-title">Long-range BLE</span>
+            <span class="mini-sub">BLE 5+ Coded PHY support</span>
+          </div>
+          <div class="mini-radio">
+            <span class="mini-title">Bluetooth Classic</span>
+            <span class="mini-sub">RFCOMM SPP stream</span>
+          </div>
+          <div class="mini-radio">
+            <span class="mini-title">Wi-Fi Direct</span>
+            <span class="mini-sub">Routerless peer group</span>
+          </div>
+        </div>
 
-          <div class="terminal-preview">
-            <div><span class="t-ts">09:12:04</span> <span class="t-ok">[HYPRANGE]</span> BLE 5+ Coded PHY S=8 active &mdash; 1.45&times; link horizon</div>
-            <div><span class="t-ts">09:12:06</span> <span class="t-cyan">[PEER_LAN]</span> Real peer Pixel-Tablet @ 192.168.43.82:45873</div>
-            <div><span class="t-ts">09:12:07</span> <span class="t-ok">[TX_AES]</span> AETHER_AES128_V1 &rarr; 48B verified &bull; EFF 96%</div>
-          </div>
+        <div class="log-preview">
+          <div><span class="t-ts">09:12:04</span> <strong>INIT</strong> Aether-Mesh node ready (AETH-4A91)</div>
+          <div><span class="t-ts">09:12:06</span> <strong>LAN</strong> Found Pixel Tablet (192.168.43.82:45873)</div>
+          <div><span class="t-ts">09:12:07</span> <strong>CRYPTO</strong> AES-128-CBC packet verified</div>
         </div>
       </div>
     </section>
 
-    <!-- Section 1: Interactive Mesh Routing & HypRange Playground -->
     <section id="playground" class="section container">
       <div class="section-head">
         <div>
-          <span class="section-kicker">INTERACTIVE SANDBOX</span>
-          <h2>Mesh Topology &amp; Adaptive Rerouting Lab</h2>
+          <span class="section-kicker">Routing Sandbox</span>
+          <h2>Nearby Device Map &amp; Rerouting</h2>
           <p>
-            Test the exact Dijkstra routing and <strong>HypRange (1.45&times;)</strong> horizon logic used in
-            <code>MeshRouter.kt</code>. Drag peers on the grid, mute any relay node to break a link, and watch packets reroute around dead zones.
+            Mirrors the shortest-latency routing logic from <code>MeshRouter.kt</code>. Drag nodes or mute a relay to test alternate routes.
           </p>
         </div>
-        <div class="honest-note">
-          <span class="chip chip-amber">BROWSER SANDBOX</span>
-          <span class="note-copy">The Android APK shows 0 fake nodes and only real discovered devices; this web lab lets you drag test nodes directly.</span>
-        </div>
+        <span class="status-pill status-neutral">Browser sandbox</span>
       </div>
 
       <div class="playground-grid">
-        <div class="liquid-card radar-card">
+        <div class="card">
           <div class="card-bar">
-            <div class="bar-left">
-              <span class="led led-emerald" id="radarLed"></span>
-              <span class="mono-label">TOPOLOGY RADAR // 5 KM GRID</span>
-            </div>
-            <span class="chip chip-cyan" id="radarEfficiencyBadge">EFF: 96%</span>
+            <span class="mono-label">5 km grid</span>
+            <span class="status-pill status-green" id="radarEfficiencyBadge">96% efficiency</span>
           </div>
 
           <div class="radar-canvas-box">
-            <canvas id="radarCanvas" width="560" height="560" aria-label="Interactive mesh topology radar"></canvas>
+            <canvas id="radarCanvas" width="560" height="560" aria-label="Interactive nearby device map"></canvas>
             <div class="radar-overlay-tl">
-              <span class="mono-tiny">HOST: YOU [0.0, 0.0]</span>
-              <span class="mono-tiny" id="radarHorizonTag">HORIZON: 2200m</span>
+              <span class="mono-tiny">You [0.0, 0.0]</span>
+              <span class="mono-tiny" id="radarHorizonTag">Range: 2200m</span>
             </div>
-            <div class="radar-overlay-tr" id="radarRouteBadge">ROUTE: 2 HOPS</div>
+            <div class="radar-overlay-tr" id="radarRouteBadge">2 hops</div>
           </div>
 
           <div class="radar-controls">
             <div class="slider-row">
-              <label for="rangeSlider" class="mono-label" id="rangeLabel">BASE RANGE: 2200m</label>
+              <label for="rangeSlider" class="mono-label" id="rangeLabel">Range: 2200m</label>
               <input id="rangeSlider" type="range" min="700" max="4200" step="100" value="2200" />
             </div>
 
             <div class="btn-row">
-              <button type="button" id="toggleHypRangeBtn" class="btn btn-glass">
-                HypRange Coded PHY: <strong id="hypRangeState">OFF</strong>
+              <button type="button" id="toggleHypRangeBtn" class="btn btn-secondary">
+                Long-range BLE: <strong id="hypRangeState">OFF</strong>
               </button>
-              <button type="button" id="toggleBlackoutBtn" class="btn btn-amber">
-                Simulate Relay Outage
-              </button>
-              <button type="button" id="broadcastSosBtn" class="btn btn-crimson">
-                Broadcast SOS Pulse
-              </button>
-              <button type="button" id="resetRadarBtn" class="btn btn-ghost">
-                Reset
-              </button>
+              <button type="button" id="toggleBlackoutBtn" class="btn btn-ghost">Test relay outage</button>
+              <button type="button" id="broadcastSosBtn" class="btn btn-crimson">Send SOS alert</button>
+              <button type="button" id="resetRadarBtn" class="btn btn-ghost">Reset</button>
             </div>
           </div>
         </div>
 
         <div class="sandbox-side">
-          <div class="liquid-card">
+          <div class="card">
             <div class="card-bar">
-              <div class="bar-left">
-                <span class="led led-cyan"></span>
-                <span class="mono-label">ROUTING METRICS &amp; RELAY CONTROL</span>
-              </div>
-              <span class="chip chip-emerald" id="routeStatusChip">OPTIMAL</span>
+              <span class="mono-label">Route summary</span>
+              <span class="status-pill status-green" id="routeStatusChip">Connected</span>
             </div>
 
             <div class="metrics-pair">
               <div class="metric-box">
-                <span class="metric-label">HOP EFFICIENCY</span>
-                <span class="metric-value emerald" id="metricEff">96%</span>
+                <span class="metric-label">Efficiency</span>
+                <span class="metric-value" id="metricEff">96%</span>
                 <span class="metric-sub" id="metricPathDesc">YOU &rarr; RELAY-A &rarr; GATEWAY</span>
               </div>
               <div class="metric-box">
-                <span class="metric-label">ACTIVE PEERS</span>
-                <span class="metric-value cyan" id="metricPeers">4 / 4</span>
-                <span class="metric-sub" id="metricLatency">24 ms total latency</span>
+                <span class="metric-label">Peers online</span>
+                <span class="metric-value" id="metricPeers">4 / 4</span>
+                <span class="metric-sub" id="metricLatency">24 ms latency</span>
               </div>
             </div>
 
             <div class="node-list-head">
-              <span class="mono-label">TAP A RELAY TO MUTE / REVIVE</span>
+              <span class="mono-label">Mute or restore a relay</span>
             </div>
             <div id="nodeToggleList" class="node-pills"></div>
           </div>
 
-          <div class="liquid-card">
+          <div class="card">
             <div class="card-bar">
-              <div class="bar-left">
-                <span class="led led-amber"></span>
-                <span class="mono-label">LIVE PACKET &amp; REROUTE TERMINAL</span>
-              </div>
+              <span class="mono-label">Activity log</span>
               <span class="mono-tiny">AES-128-CBC</span>
             </div>
             <div id="sandboxLog" class="sandbox-log" aria-live="polite"></div>
@@ -247,51 +195,36 @@
       </div>
     </section>
 
-    <!-- Section 2: 4-Radio Hardware Transport Stack -->
     <section id="radios" class="section container">
       <div class="section-head">
         <div>
-          <span class="section-kicker">HARDWARE LAYER</span>
-          <h2>Four Real Device-to-Device Radio Modes</h2>
-          <p>
-            Aether-Mesh routes encrypted packets across whichever physical interface reaches your paired phone or tablet fastest.
-          </p>
+          <span class="section-kicker">Transports</span>
+          <h2>Four Device-to-Device Radio Modes</h2>
+          <p>Aether-Mesh selects an available local transport to reach nearby devices without a router or mobile network.</p>
         </div>
       </div>
 
       <div class="radio-tabs" role="tablist" aria-label="Radio transport modes">
-        <button type="button" class="radio-tab active" data-radio="lan" role="tab" aria-selected="true">
-          <span class="tab-dot emerald"></span>
-          LAN / Hotspot
-        </button>
-        <button type="button" class="radio-tab" data-radio="hyprange" role="tab" aria-selected="false">
-          <span class="tab-dot violet"></span>
-          HypRange BLE 5+
-        </button>
-        <button type="button" class="radio-tab" data-radio="btclassic" role="tab" aria-selected="false">
-          <span class="tab-dot cyan"></span>
-          Bluetooth Classic
-        </button>
-        <button type="button" class="radio-tab" data-radio="wifidirect" role="tab" aria-selected="false">
-          <span class="tab-dot amber"></span>
-          Wi-Fi Direct
-        </button>
+        <button type="button" class="radio-tab active" data-radio="lan" role="tab" aria-selected="true">LAN / Hotspot</button>
+        <button type="button" class="radio-tab" data-radio="hyprange" role="tab" aria-selected="false">Long-range BLE</button>
+        <button type="button" class="radio-tab" data-radio="btclassic" role="tab" aria-selected="false">Bluetooth Classic</button>
+        <button type="button" class="radio-tab" data-radio="wifidirect" role="tab" aria-selected="false">Wi-Fi Direct</button>
       </div>
 
-      <div class="liquid-card radio-detail-card">
+      <div class="card radio-detail-card">
         <div class="radio-detail-grid">
           <div>
             <div class="chip-row">
-              <span class="chip chip-emerald" id="radioBadge">PRIORITY 1</span>
+              <span class="status-pill status-neutral" id="radioBadge">Priority 1</span>
               <span class="mono-tiny" id="radioClass">LanMeshTransport.kt</span>
             </div>
-            <h3 id="radioTitle">LAN &amp; Mobile Hotspot Mesh</h3>
+            <h3 id="radioTitle">LAN &amp; Mobile Hotspot</h3>
             <p id="radioDesc" class="radio-desc"></p>
             <ul id="radioBullets" class="spec-bullets"></ul>
           </div>
           <div class="code-panel">
             <div class="code-bar">
-              <span class="mono-tiny" id="radioCodeTitle">DISCOVERY &amp; TRANSPORT PROFILE</span>
+              <span class="mono-tiny" id="radioCodeTitle">Transport configuration</span>
             </div>
             <pre><code id="radioCode"></code></pre>
           </div>
@@ -299,168 +232,129 @@
       </div>
     </section>
 
-    <!-- Section 3: Real WebCrypto AES-128 + Real WebAudio FSK Lab -->
     <section id="crypto-audio" class="section container">
       <div class="section-head">
         <div>
-          <span class="section-kicker">CRYPTOGRAPHY &amp; ACOUSTIC FALLBACK</span>
-          <h2>AES-128-CBC Inspector &amp; Live FSK Audio Modem</h2>
-          <p>
-            Both labs below execute real cryptography (<code>window.crypto.subtle</code>) and real frequency-shift keying audio synthesis (<code>AudioContext</code>) inside your browser.
-          </p>
+          <span class="section-kicker">Packets &amp; Audio</span>
+          <h2>AES-128 Inspector &amp; Audio FSK</h2>
+          <p>Uses WebCrypto (<code>window.crypto.subtle</code>) and Web Audio (<code>AudioContext</code>) directly in the browser.</p>
         </div>
       </div>
 
       <div class="lab-split">
-        <!-- Real AES-128 Lab -->
-        <div class="liquid-card">
+        <div class="card">
           <div class="card-bar">
-            <div class="bar-left">
-              <span class="led led-cyan"></span>
-              <span class="mono-label">AES-128-CBC PACKET INSPECTOR</span>
-            </div>
-            <span class="chip chip-emerald" id="cryptoVerifyBadge">VERIFIED</span>
+            <span class="mono-label">AES-128-CBC Packet Inspector</span>
+            <span class="status-pill status-green" id="cryptoVerifyBadge">Verified</span>
           </div>
 
           <div class="field-group">
-            <label for="cryptoInput" class="mono-label">TACTICAL PAYLOAD MESSAGE</label>
+            <label for="cryptoInput" class="mono-label">Payload text</label>
             <div class="input-action-row">
-              <input id="cryptoInput" type="text" value="TEAM ALPHA AT NORTH SHELTER • 2 MEDICS NEEDED" maxlength="80" />
+              <input id="cryptoInput" type="text" value="Meet at north gate at 14:00" maxlength="80" />
               <button type="button" id="encryptBtn" class="btn btn-primary">Encrypt</button>
             </div>
           </div>
 
           <div class="tamper-row">
-            <span class="mono-tiny" id="cryptoFingerprint">KEY#TAC-01 // AETHER-TAC-K128!</span>
-            <button type="button" id="toggleTamperBtn" class="btn btn-ghost btn-sm">
-              Test Rogue Key
-            </button>
+            <span class="mono-tiny" id="cryptoFingerprint">Shared key: AETHER-TAC-K128!</span>
+            <button type="button" id="toggleTamperBtn" class="btn btn-ghost btn-sm">Test wrong key</button>
           </div>
 
           <div class="hex-box">
-            <div class="mono-tiny label-amber">RAW IV (16B) + AES-128 CIPHERTEXT HEX</div>
+            <div class="mono-tiny">IV (16B) + Ciphertext hex</div>
             <pre id="cryptoHexOut"></pre>
           </div>
 
           <div class="hex-box">
-            <div class="mono-tiny label-emerald" id="cryptoJsonLabel">DECRYPTED JSON PAYLOAD (AETHER_AES128_V1)</div>
+            <div class="mono-tiny" id="cryptoJsonLabel">Decrypted JSON (AETHER_AES128_V1)</div>
             <pre id="cryptoJsonOut"></pre>
           </div>
         </div>
 
-        <!-- Real Web Audio FSK Lab -->
-        <div class="liquid-card">
+        <div class="card">
           <div class="card-bar">
-            <div class="bar-left">
-              <span class="led led-amber" id="fskLed"></span>
-              <span class="mono-label">ACOUSTIC FSK FALLBACK MODEM</span>
-            </div>
-            <span class="chip chip-cyan" id="fskStatusBadge">STANDBY</span>
+            <span class="mono-label">Audio FSK Modem</span>
+            <span class="status-pill status-neutral" id="fskStatusBadge">Ready</span>
           </div>
 
           <div class="band-switch">
             <button type="button" class="band-btn active" data-band="audible" id="bandAudibleBtn">
-              Audible FSK <span>1.2 / 2.2 kHz</span>
+              Audible band <span>1.2 / 2.2 kHz</span>
             </button>
             <button type="button" class="band-btn" data-band="highband" id="bandHighBtn">
-              High-Band <span>6.8 / 8.2 kHz</span>
+              High band <span>6.8 / 8.2 kHz</span>
             </button>
           </div>
 
           <div class="field-group">
-            <label for="fskInput" class="mono-label">EMERGENCY ASCII PAYLOAD</label>
-            <input id="fskInput" type="text" value="TRAPPED 2ND FLOOR NEED MEDIC" maxlength="36" />
+            <label for="fskInput" class="mono-label">Short text payload</label>
+            <input id="fskInput" type="text" value="CHECK IN NORTH POINT" maxlength="36" />
           </div>
 
-          <canvas id="fskWaveform" width="520" height="104" aria-label="FSK waveform visualizer"></canvas>
+          <canvas id="fskWaveform" width="520" height="104" aria-label="FSK waveform"></canvas>
 
           <div class="btn-row">
-            <button type="button" id="transmitFskBtn" class="btn btn-primary" style="flex:1;">
-              Transmit Real Audio Pulse
-            </button>
-            <button type="button" id="stopFskBtn" class="btn btn-ghost">
-              Stop
-            </button>
+            <button type="button" id="transmitFskBtn" class="btn btn-primary" style="flex:1;">Play audio signal</button>
+            <button type="button" id="stopFskBtn" class="btn btn-ghost">Stop</button>
           </div>
 
           <div class="hex-box">
-            <div class="mono-tiny label-emerald">8-BIT BINARY FSK BITSTREAM (~62.5 BPS)</div>
+            <div class="mono-tiny">8-bit binary (62.5 bps)</div>
             <pre id="fskBinaryOut" class="wrap-pre"></pre>
           </div>
 
           <div class="hex-box">
-            <div class="mono-tiny label-amber">ITU MORSE SEQUENCE</div>
+            <div class="mono-tiny">ITU Morse</div>
             <pre id="fskMorseOut" class="wrap-pre"></pre>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Section 4: Architecture, Liquid Glass & Security Docs -->
-    <section id="architecture" class="section container">
+    <section id="runtime" class="section container">
       <div class="section-head">
         <div>
-          <span class="section-kicker">TECHNICAL SPECIFICATION</span>
-          <h2>Optics, AI Triage &amp; Play-Compliant Security</h2>
-          <p>Designed cleanly around Jetpack Compose, hardware-accelerated shaders, and scoped permissions.</p>
+          <span class="section-kicker">On-Device Weights</span>
+          <h2>In-Process GGUF Inference &amp; Speech</h2>
+          <p>
+            No localhost proxy or fallback templates. Models load straight into device RAM from imported
+            <code>.gguf</code> files and store chat turns locally in Room SQLite.
+          </p>
         </div>
       </div>
 
-      <div class="doc-grid">
-        <article class="liquid-card doc-card">
-          <div class="doc-tag cyan">AGSL + RENDEREFFECT</div>
-          <h3>Cupertino Liquid Glass Engine</h3>
-          <p>
-            On Android 13+, <code>LiquidGlassSurface</code> chains a Gaussian blur with an AGSL
-            <code>RuntimeShader</code> computing signed-distance rounded bevels, Snell refraction, liquid wave distortion,
-            chromatic RGB edge dispersion, and directional Fresnel rim specular highlights—automatically throttling on Android 7–12 and Battery Saver mode.
+      <div class="lab-split">
+        <div class="card">
+          <div class="card-bar">
+            <span class="mono-label">Native llama.cpp bridge</span>
+            <span class="mono-tiny">OfflineAiEngine.kt</span>
+          </div>
+          <p class="radio-desc">
+            Imports any quantized <code>.gguf</code> model into private app storage, checks its binary header,
+            and executes token streaming on CPU threads (<code>arm64-v8a</code> / <code>x86_64</code>).
           </p>
-          <pre class="doc-snippet"><code>RenderEffect.createChainEffect(refractEffect, blurEffect)</code></pre>
-        </article>
-
-        <article class="liquid-card doc-card">
-          <div class="doc-tag emerald">FIREBASE AI LOGIC</div>
-          <h3>Aether-Medic Field Triage</h3>
-          <p>
-            Powered by <code>Firebase.ai</code> (<code>gemini-3.8-flash</code>) with App Check enforcement
-            (Debug provider in dev, ReCAPTCHA Enterprise in release). Streams concise, numbered emergency trauma and water-purification protocols with zero API keys bundled in source code.
-          </p>
-          <pre class="doc-snippet"><code>Firebase.ai.generativeModel("gemini-3.8-flash")</code></pre>
-        </article>
-
-        <article class="liquid-card doc-card">
-          <div class="doc-tag violet">MINIMAL PERMISSIONS</div>
-          <h3>Scoped Nearby Device Access</h3>
-          <p>
-            Uses <code>BLUETOOTH_SCAN</code> and <code>NEARBY_WIFI_DEVICES</code> with
-            <code>usesPermissionFlags="neverForLocation"</code> on Android 12–13+, capping
-            <code>ACCESS_FINE_LOCATION</code> at <code>maxSdkVersion="32"</code> with zero broad storage permissions.
-          </p>
-          <pre class="doc-snippet"><code>android:usesPermissionFlags="neverForLocation"</code></pre>
-        </article>
-      </div>
-    </section>
-
-    <!-- Section 5: Phone <-> Tablet Quick Start -->
-    <section id="pairing" class="section container">
-      <div class="liquid-card cta-banner">
-        <div class="cta-steps">
-          <span class="section-kicker">QUICK START</span>
-          <h2>Connect Your Phone &amp; Tablet in Seconds</h2>
-          <ol class="step-list">
-            <li><strong>Install <code>aether-mesh-debug.apk</code></strong> on both your phone and tablet.</li>
-            <li><strong>Pick any radio path:</strong> join the same Wi-Fi/Hotspot for instant UDP discovery, toggle <strong>HypRange</strong> / BLE 5+, enable <strong>BT Classic SPP</strong>, or pair via <strong>Wi-Fi Direct</strong>.</li>
-            <li><strong>Exchange encrypted comms:</strong> send direct AES-128 messages, drop tactical crowd-pins, or test adaptive rerouting with <strong>SIM BLACKOUT</strong>.</li>
-          </ol>
+          <ul class="spec-bullets">
+            <li>Zero HTTP or loopback sockets</li>
+            <li>Configurable temperature, context length, and CPU thread count</li>
+            <li>Prompt history stored locally in <code>aether_local.db</code></li>
+          </ul>
         </div>
 
-        <div class="cta-actions">
-          <a href="../aether-mesh-debug.apk" download="aether-mesh-debug.apk" class="btn btn-primary btn-lg">
-            Download APK (21 MB)
-          </a>
-          <a href="../README.md" class="btn btn-glass btn-lg">
-            Read Architecture README
-          </a>
+        <div class="card">
+          <div class="card-bar">
+            <span class="mono-label">Voice loop</span>
+            <span class="mono-tiny">OfflineVoiceEngine.kt</span>
+          </div>
+          <p class="radio-desc">
+            Uses Android on-device speech recognition paired with offline <code>TextToSpeech</code> synthesis,
+            hands-free restart after spoken replies, and instant stop/mute controls.
+          </p>
+          <ul class="spec-bullets">
+            <li>Prefers <code>createOnDeviceSpeechRecognizer</code> on Android 13+</li>
+            <li>Selects offline TTS voices (<code>!isNetworkConnectionRequired</code>)</li>
+            <li>No external cloud endpoints</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -469,13 +363,13 @@
   <footer class="site-footer container">
     <div class="footer-left">
       <img src="assets/aether-icon.png" alt="Aether-Mesh" class="footer-icon" />
-      <span><strong>Aether-Mesh</strong> &bull; Zero-Infrastructure Tactical Mesh &amp; Offline AI Command</span>
+      <span><strong>Aether-Mesh</strong> · Offline Peer Network &amp; Local Model</span>
     </div>
     <div class="footer-right">
-      <a href="#playground">Radar Lab</a>
+      <a href="#playground">Network</a>
       <a href="#radios">Radios</a>
-      <a href="#crypto-audio">Crypto &amp; FSK</a>
-      <a href="../aether-mesh-debug.apk" download="aether-mesh-debug.apk">APK</a>
+      <a href="#crypto-audio">Packets &amp; Audio</a>
+      <a href="#runtime">Local Model</a>
     </div>
   </footer>
 

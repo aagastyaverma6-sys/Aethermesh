@@ -21,15 +21,15 @@ import kotlin.math.sin
 private const val TAG = "AcousticFskModem"
 
 data class AcousticModemState(
-    val message: String = "TRAPPED 2ND FLOOR NEED MEDIC",
+    val message: String = "Need assistance at north exit",
     val isHighBandUltrasonic: Boolean = false,
     val isTransmitting: Boolean = false,
-    val bitStream: String = encodeToBinary("TRAPPED 2ND FLOOR NEED MEDIC"),
-    val morseCode: String = encodeToMorse("TRAPPED 2ND FLOOR NEED MEDIC"),
+    val bitStream: String = encodeToBinary("Need assistance at north exit"),
+    val morseCode: String = encodeToMorse("Need assistance at north exit"),
     val activeBitIndex: Int = -1,
     val progress: Float = 0f,
     val waveformSamples: List<Float> = List(64) { 0f },
-    val statusText: String = "MODEM STANDBY // FSK READY"
+    val statusText: String = "Ready"
 ) {
     val spaceFreqHz: Int get() = if (isHighBandUltrasonic) 6800 else 1200
     val markFreqHz: Int get() = if (isHighBandUltrasonic) 8200 else 2200
@@ -87,11 +87,7 @@ class AcousticFskModem(
         _state.update {
             it.copy(
                 isHighBandUltrasonic = highBand,
-                statusText = if (highBand) {
-                    "CARRIER: 6.8/8.2 kHz NEAR-ULTRASONIC"
-                } else {
-                    "CARRIER: 1.2/2.2 kHz AUDIBLE FSK"
-                }
+                statusText = if (highBand) "High band (6.8 / 8.2 kHz)" else "Audible band (1.2 / 2.2 kHz)"
             )
         }
     }
@@ -114,13 +110,13 @@ class AcousticFskModem(
                 isTransmitting = true,
                 activeBitIndex = 0,
                 progress = 0f,
-                statusText = "TX FSK ACTIVE // ${spaceHz.toInt()}/${markHz.toInt()} Hz"
+                statusText = "Playing audio signal (${spaceHz.toInt()}/${markHz.toInt()} Hz)"
             )
         }
 
         txJob = scope.launch(Dispatchers.Default) {
             val sampleRate = 44100
-            val bitDurationMs = 16 // ~62.5 bps crisp audible FSK telemetry
+            val bitDurationMs = 16
             val samplesPerBit = (sampleRate * bitDurationMs) / 1000
             var audioTrack: AudioTrack? = null
 
@@ -151,7 +147,7 @@ class AcousticFskModem(
 
                 audioTrack.play()
             } catch (e: Exception) {
-                Log.w(TAG, "AudioTrack unavailable, running visual FSK synthesis fallback", e)
+                Log.w(TAG, "AudioTrack unavailable, using visual-only mode", e)
                 audioTrack = null
             }
 
@@ -211,7 +207,7 @@ class AcousticFskModem(
                         activeBitIndex = -1,
                         progress = 0f,
                         waveformSamples = List(64) { 0f },
-                        statusText = "TX COMPLETE // ${rawBits.size} BITS SENT"
+                        statusText = "Sent ${rawBits.size} bits"
                     )
                 }
                 onComplete?.invoke()
@@ -228,7 +224,7 @@ class AcousticFskModem(
                 activeBitIndex = -1,
                 progress = 0f,
                 waveformSamples = List(64) { 0f },
-                statusText = "MODEM STANDBY // FSK READY"
+                statusText = "Ready"
             )
         }
     }

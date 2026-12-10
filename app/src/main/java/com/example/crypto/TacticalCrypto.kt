@@ -70,12 +70,11 @@ data class EncryptedPacketInspection(
 )
 
 object TacticalCrypto {
-    // 16-byte (128-bit) shared tactical mesh key for AES-128-CBC
     private val sharedKeyBytes = "AETHER-TAC-K128!".toByteArray(StandardCharsets.UTF_8)
     private val wrongTestKeyBytes = "ROGUE-INTRUDER99".toByteArray(StandardCharsets.UTF_8)
     private val random = SecureRandom()
 
-    const val KEY_FINGERPRINT = "AES-128-CBC // KEY#TAC-01 [AETH..K128]"
+    const val KEY_FINGERPRINT = "AES-128-CBC (Shared key)"
 
     fun encryptJsonPayload(
         packetId: String,
@@ -112,7 +111,8 @@ object TacticalCrypto {
     ): WireEnvelopeResult? {
         return try {
             val env = JSONObject(wireJsonString)
-            if (env.optString("wire") != "AETHER_AES128_V1") return null
+            val wire = env.optString("wire")
+            if (wire != "WREN_AES128_V1" && wire != "AETHER_AES128_V1") return null
 
             val ivBytes = compactHexToBytes(env.getString("ivHex"))
             val cipherBytes = compactHexToBytes(env.getString("cipherHex"))
@@ -176,7 +176,7 @@ object TacticalCrypto {
                 ivHex = ivHex,
                 decryptedJson = prettyJson,
                 decryptionVerified = true,
-                statusDetail = "AES-128 DECRYPTED & VERIFIED AT ${packet.targetNode}",
+                statusDetail = "Verified at ${packet.targetNode}",
                 timestamp = packet.timestamp,
                 keyFingerprint = KEY_FINGERPRINT
             )
@@ -188,11 +188,11 @@ object TacticalCrypto {
                 targetNode = packet.targetNode,
                 rawCiphertextHex = rawHex,
                 ivHex = ivHex,
-                decryptedJson = "{\n  \"error\": \"PKCS5_PADDING_OR_KEY_MISMATCH\",\n  \"detail\": \"${e.javaClass.simpleName}: Unable to decrypt with mismatched tactical key\"\n}",
+                decryptedJson = "{\n  \"error\": \"Key mismatch or corrupted padding\",\n  \"detail\": \"${e.javaClass.simpleName}\"\n}",
                 decryptionVerified = false,
-                statusDetail = "DECRYPTION FAILED — KEY MISMATCH / TAMPER DETECTED",
+                statusDetail = "Verification failed — wrong key",
                 timestamp = packet.timestamp,
-                keyFingerprint = if (useWrongKeyForTest) "AES-128-CBC // WRONG_KEY_SIM" else KEY_FINGERPRINT
+                keyFingerprint = if (useWrongKeyForTest) "AES-128-CBC (Test wrong key)" else KEY_FINGERPRINT
             )
         }
     }
