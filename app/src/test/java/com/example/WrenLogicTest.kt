@@ -13,6 +13,8 @@ import com.example.crypto.TacticalCrypto
 import com.example.mesh.MeshNode
 import com.example.mesh.MeshRouter
 import com.example.mesh.NodeRole
+import com.example.transport.BleMeshTransport
+import com.example.transport.BleMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -157,5 +159,30 @@ class WrenLogicTest {
         } finally {
             db.close()
         }
+    }
+
+    @Test
+    fun bleModeSwitchesBetweenNormalLongRangeAndOff() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val transport = BleMeshTransport(
+            context = context,
+            selfNodeId = "AETH-TEST",
+            getSelfName = { "Tester" },
+            onPeerDiscovered = {},
+            onPacketReceived = { _, _, _ -> },
+            onStatusChanged = { _, _ -> }
+        )
+
+        assertEquals(BleMode.NORMAL, transport.getBleMode())
+        assertEquals(BleMode.NORMAL, transport.getCapabilities().bleMode)
+
+        transport.setBleMode(BleMode.LONG_RANGE)
+        assertEquals(BleMode.LONG_RANGE, transport.getBleMode())
+
+        transport.setBleMode(BleMode.OFF)
+        assertEquals(BleMode.OFF, transport.getBleMode())
+
+        transport.setHypRangeEnabled(false)
+        assertEquals(BleMode.NORMAL, transport.getBleMode())
     }
 }

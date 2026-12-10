@@ -53,6 +53,12 @@ data class DiscoveredBlePeer(
     val lastSeenMs: Long
 )
 
+enum class BleMode {
+    OFF,
+    NORMAL,
+    LONG_RANGE
+}
+
 enum class BleRadioStatus {
     UNSUPPORTED,
     PERMISSION_REQUIRED,
@@ -64,7 +70,8 @@ data class BleCapabilities(
     val bleSupported: Boolean,
     val codedPhySupported: Boolean,
     val extendedAdvSupported: Boolean,
-    val hypRangeActive: Boolean
+    val hypRangeActive: Boolean,
+    val bleMode: BleMode = BleMode.NORMAL
 )
 
 class BleMeshTransport(
@@ -83,7 +90,7 @@ class BleMeshTransport(
     private var advertiser: BluetoothLeAdvertiser? = null
     private var gattServer: BluetoothGattServer? = null
     private var isRunning = false
-    private var hypRangeEnabled = false
+    private var bleMode = BleMode.NORMAL
     private var codedAdvController: CodedPhyAdvertisingHelper? = null
 
     private val incomingChunkBuffers = ConcurrentHashMap<String, StringBuilder>()
@@ -123,7 +130,8 @@ class BleMeshTransport(
             bleSupported = hasBleFeature && btAdapter != null,
             codedPhySupported = codedSupported,
             extendedAdvSupported = extAdvSupported,
-            hypRangeActive = hypRangeEnabled && codedSupported && extAdvSupported && isRunning
+            hypRangeActive = bleMode == BleMode.LONG_RANGE && codedSupported && extAdvSupported && isRunning,
+            bleMode = bleMode
         )
     }
 
@@ -136,19 +144,31 @@ class BleMeshTransport(
         return BleRadioStatus.ACTIVE
     }
 
-    fun setHypRangeEnabled(enabled: Boolean) {
-        if (hypRangeEnabled == enabled) return
-        hypRangeEnabled = enabled
-        if (isRunning) {
+    fun getBleMode(): BleMode = bleMode
+
+    fun setBleMode(mode: BleMode) {
+        if (bleMode == mode) return
+        bleMode = mode
+        if (mode == BleMode.OFF) {
+            stop()
+        } else if (isRunning) {
             rescan()
         } else {
-            onStatusChanged(checkStatus(), getCapabilities())
+            start()
         }
+    }
+
+    fun setHypRangeEnabled(enabled: Boolean) {
+        setBleMode(if (enabled) BleMode.LONG_RANGE else BleMode.NORMAL)
     }
 
     @SuppressLint("MissingPermission")
     fun start() {
         val status = checkStatus()
+        if (bleMode == BleMode.OFF) {
+            onStatusChanged(status, getCapabilities())
+            return
+        }
         onStatusChanged(status, getCapabilities())
         if (status != BleRadioStatus.ACTIVE) {
             return
@@ -176,13 +196,13 @@ class BleMeshTransport(
             Log.e(TAG, "Failed to open BLE GATT server", e)
         }
 
-        // 2. Start BLE Advertising (HypRange BLE 5+ Coded PHY S=8 when requested & supported, else BLE 1M)
+        // 2. Start BLE Advertising (Coded PHY S=8 in LONG_RANGE mode when supported, else standard BLE 1M)
         advertiser = btAdapter.bluetoothLeAdvertiser
         val caps = getCapabilities()
         val payloadTag = "${selfNodeId.take(8)}|${getSelfName().take(12)}".toByteArray(Charsets.UTF_8)
         var startedExtended = false
 
-        if (hypRangeEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && caps.codedPhySupported && caps.extendedAdvSupported) {
+        if (bleMode == BleMode.LONG_RANGE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && caps.codedPhySupported && caps.extendedAdvSupported) {
             val adv = advertiser
             if (adv != null) {
                 val helper = CodedPhyAdvertisingHelper(selfNodeId)
@@ -216,7 +236,7 @@ class BleMeshTransport(
             }
         }
 
-        // 3. Start BLE Scanner (supports Coded PHY + 1M beacons simultaneously on API 26+)
+        // 3. Start BLE Scanner (standard legacy 1M scan in NORMAL mode, ALL PHYs in LONG_RANGE mode)
         try {
             scanner = btAdapter.bluetoothLeScanner
             val filter = ScanFilter.Builder()
@@ -224,10 +244,16 @@ class BleMeshTransport(
                 .build()
             val scanSettingsBuilder = ScanSettings.Builder()
                 .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && (hypRangeEnabled || caps.codedPhySupported)) {
-                scanSettingsBuilder
-                    .setLegacy(false)
-                    .setPhy(ScanSettings.PHY_LE_ALL_SUPPORTED)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (bleMode == BleMode.LONG_RANGE) {
+                    scanSettingsBuilder
+                        .setLegacy(false)
+                        .setPhy(ScanSettings.PHY_LE_ALL_SUPPORTED)
+                } else {
+                    scanSettingsBuilder
+                        .setLegacy(true)
+                        .setPhy(BluetoothDevice.PHY_LE_1M)
+                }
             }
             scanner?.startScan(listOf(filter), scanSettingsBuilder.build(), scanCallback)
         } catch (e: Exception) {
@@ -343,7 +369,7 @@ class BleMeshTransport(
                     buf.clear()
                     buf.append(remainder)
                     if (frame.isNotEmpty()) {
-                        val label = if (hypRangeEnabled) "BLE Coded PHY" else "BLE GATT"
+                        val label = if (bleMode == BleMode.LONG_RANGE) "BLE Coded PHY" else "BLE 1M"
                         onPacketReceived(frame, label, device.address)
                     }
                 } else if (buf.length > 8192) {
@@ -363,7 +389,7 @@ class BleMeshTransport(
     suspend fun sendEncryptedPacket(
         bleAddress: String,
         wireJson: String,
-        preferCodedPhy: Boolean = hypRangeEnabled
+        preferCodedPhy: Boolean = (bleMode == BleMode.LONG_RANGE)
     ): Boolean = withContext(Dispatchers.IO) {
         if (checkStatus() != BleRadioStatus.ACTIVE) return@withContext false
         val device = try {

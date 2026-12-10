@@ -13,6 +13,7 @@ import com.example.audio.AcousticModemState
 import com.example.mesh.LogSeverity
 import com.example.mesh.MeshCoordinator
 import com.example.mesh.PinCategory
+import com.example.transport.BleMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -243,6 +244,8 @@ class AetherViewModel(application: Application) : AndroidViewModel(application) 
 
     fun getRequiredRadioPermissions(): Array<String> = meshCoordinator.getRequiredRadioPermissions()
     fun onRadioPermissionsResult() = meshCoordinator.onRadioPermissionsResult()
+    fun setBleMode(mode: BleMode) = meshCoordinator.setBleMode(mode)
+    fun toggleNormalBle() = meshCoordinator.toggleNormalBle()
     fun toggleLongRangeBle(enabled: Boolean? = null) = meshCoordinator.toggleLongRangeBle(enabled)
     fun toggleBtClassic(enabled: Boolean? = null) = meshCoordinator.toggleBtClassic(enabled)
     fun toggleWifiDirect(enabled: Boolean? = null) = meshCoordinator.toggleWifiDirect(enabled)

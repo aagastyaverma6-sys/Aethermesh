@@ -6,6 +6,7 @@ import android.provider.Settings
 import com.example.crypto.EncryptedPacket
 import com.example.crypto.TacticalCrypto
 import com.example.transport.BleMeshTransport
+import com.example.transport.BleMode
 import com.example.transport.BleRadioStatus
 import com.example.transport.BtClassicMeshTransport
 import com.example.transport.DiscoveredBlePeer
@@ -239,9 +240,10 @@ class MeshCoordinator(
                 wifiDirectStatus = wifiP2pTransport.checkStatus()
             )
         }
-        if (bleStatus == BleRadioStatus.ACTIVE) {
+        if (bleStatus == BleRadioStatus.ACTIVE && _state.value.bleMode != BleMode.OFF) {
             bleTransport.start()
-            appendLog("BLE", "BLE scanning started.", LogSeverity.SUCCESS)
+            val modeLabel = if (_state.value.bleMode == BleMode.LONG_RANGE) "Long-range BLE" else "Normal BLE"
+            appendLog("BLE", "$modeLabel scanning started.", LogSeverity.SUCCESS)
         } else if (bleStatus == BleRadioStatus.BLUETOOTH_DISABLED) {
             appendLog("BLE", "Turn on Bluetooth to use BLE or Bluetooth Classic.", LogSeverity.WARNING)
         }
@@ -249,21 +251,49 @@ class MeshCoordinator(
         if (_state.value.wifiDirectEnabled) wifiP2pTransport.start()
     }
 
-    fun toggleLongRangeBle(enabled: Boolean? = null) {
-        val next = enabled ?: !_state.value.longRangeBleEnabled
+    fun setBleMode(mode: BleMode) {
+        val current = _state.value.bleMode
+        if (current == mode) return
         val caps = bleTransport.getCapabilities()
-        bleTransport.setHypRangeEnabled(next)
-        _state.update { it.copy(longRangeBleEnabled = next, bleCapabilities = bleTransport.getCapabilities()) }
-        appendLog(
-            "BLE",
-            when {
-                next && caps.codedPhySupported -> "Long-range BLE (Coded PHY) turned on."
-                next -> "Long-range scan enabled; Coded PHY depends on device hardware."
-                else -> "Reverted to standard BLE."
-            },
-            if (next && !caps.codedPhySupported) LogSeverity.WARNING else LogSeverity.INFO
-        )
+        bleTransport.setBleMode(mode)
+        if (mode == BleMode.OFF) {
+            blePeers.clear()
+        }
+        _state.update {
+            it.copy(
+                bleMode = mode,
+                longRangeBleEnabled = mode == BleMode.LONG_RANGE,
+                bleCapabilities = bleTransport.getCapabilities()
+            )
+        }
+        when (mode) {
+            BleMode.NORMAL -> appendLog("BLE", "Normal BLE (1M) enabled.", LogSeverity.SUCCESS)
+            BleMode.LONG_RANGE -> appendLog(
+                "BLE",
+                if (caps.codedPhySupported) {
+                    "Long-range BLE (Coded PHY) enabled."
+                } else {
+                    "Long-range BLE scan enabled; Coded PHY depends on device hardware."
+                },
+                if (caps.codedPhySupported) LogSeverity.SUCCESS else LogSeverity.WARNING
+            )
+            BleMode.OFF -> appendLog("BLE", "BLE radio turned off.", LogSeverity.INFO)
+        }
         rebuildTopology("BLE_MODE")
+    }
+
+    fun toggleNormalBle() {
+        val next = if (_state.value.bleMode == BleMode.NORMAL) BleMode.OFF else BleMode.NORMAL
+        setBleMode(next)
+    }
+
+    fun toggleLongRangeBle(enabled: Boolean? = null) {
+        val next = when (enabled) {
+            true -> BleMode.LONG_RANGE
+            false -> if (_state.value.bleMode == BleMode.LONG_RANGE) BleMode.OFF else _state.value.bleMode
+            null -> if (_state.value.bleMode == BleMode.LONG_RANGE) BleMode.OFF else BleMode.LONG_RANGE
+        }
+        setBleMode(next)
     }
 
     fun toggleBtClassic(enabled: Boolean? = null) {
@@ -316,7 +346,7 @@ class MeshCoordinator(
         lanTransport.sendDiscoveryBurst()
         val bleStatus = bleTransport.checkStatus()
         _state.update { it.copy(bleStatus = bleStatus, bleCapabilities = bleTransport.getCapabilities()) }
-        if (bleStatus == BleRadioStatus.ACTIVE) bleTransport.rescan()
+        if (bleStatus == BleRadioStatus.ACTIVE && _state.value.bleMode != BleMode.OFF) bleTransport.rescan()
         if (_state.value.btClassicEnabled) btClassicTransport.rescan()
         if (_state.value.wifiDirectEnabled) wifiP2pTransport.discoverPeers()
         appendLog("SCAN", "Scanning for nearby devices.", LogSeverity.INFO)
@@ -391,7 +421,7 @@ class MeshCoordinator(
                 if (btc != null) add("BT")
                 if (wfd != null) add(if (wfd.isConnected) "WFD" else "WFD Scan")
             }
-            val isCoded = (ble?.isCodedPhy == true) || (_state.value.longRangeBleEnabled && ble != null)
+            val isCoded = (ble?.isCodedPhy == true) || (_state.value.bleMode == BleMode.LONG_RANGE && ble != null)
             MeshNode(
                 id = id,
                 label = name,
@@ -559,8 +589,8 @@ class MeshCoordinator(
                     sent = lanTransport.sendEncryptedPacket(wfdGoIp, 45873, wireJson)
                     if (sent) appendLog("WFD", "[${encrypted.packetId}] Delivered via Wi-Fi Direct to ${peer.label}.", LogSeverity.SUCCESS)
                 }
-                if (!sent && peer.bleAddress != null) {
-                    sent = bleTransport.sendEncryptedPacket(peer.bleAddress, wireJson, _state.value.longRangeBleEnabled || peer.isCodedPhy)
+                if (!sent && peer.bleAddress != null && _state.value.bleMode != BleMode.OFF) {
+                    sent = bleTransport.sendEncryptedPacket(peer.bleAddress, wireJson, _state.value.bleMode == BleMode.LONG_RANGE || peer.isCodedPhy)
                     if (sent) appendLog("BLE", "[${encrypted.packetId}] Delivered over BLE to ${peer.label}.", LogSeverity.SUCCESS)
                 }
                 if (!sent && peer.btClassicAddress != null) {

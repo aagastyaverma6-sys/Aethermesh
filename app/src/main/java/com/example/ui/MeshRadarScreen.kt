@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothConnected
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PowerSettingsNew
@@ -69,6 +70,7 @@ import com.example.mesh.NodeRole
 import com.example.mesh.P2pCommsMessage
 import com.example.mesh.PinCategory
 import com.example.mesh.TerminalLogEntry
+import com.example.transport.BleMode
 import com.example.transport.BleRadioStatus
 import com.example.transport.BtClassicStatus
 import com.example.transport.WifiP2pStatus
@@ -93,6 +95,7 @@ fun MeshRadarScreen(
     state: MeshCommandUiState,
     radioPermissions: Array<String>,
     onRadioPermissionsResult: () -> Unit,
+    onToggleNormalBle: () -> Unit,
     onToggleLongRangeBle: () -> Unit,
     onToggleBtClassic: () -> Unit,
     onToggleWifiDirect: () -> Unit,
@@ -148,6 +151,8 @@ fun MeshRadarScreen(
                 }
             } else null
         ) {
+            val normalBleActive = state.bleMode == BleMode.NORMAL && state.bleStatus == BleRadioStatus.ACTIVE
+            val longRangeBleActive = state.bleMode == BleMode.LONG_RANGE && state.bleStatus == BleRadioStatus.ACTIVE
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 RadioTile(
                     title = "LAN / Hotspot",
@@ -158,15 +163,51 @@ fun MeshRadarScreen(
                     modifier = Modifier.weight(1f).testTag("radio_tile_lan")
                 )
                 RadioTile(
+                    title = "Normal BLE",
+                    subtitle = when {
+                        state.bleStatus == BleRadioStatus.PERMISSION_REQUIRED -> "Permission needed"
+                        state.bleStatus == BleRadioStatus.BLUETOOTH_DISABLED -> "Bluetooth is off"
+                        state.bleStatus == BleRadioStatus.UNSUPPORTED -> "Not supported"
+                        state.bleMode == BleMode.NORMAL -> "BLE 1M active"
+                        state.bleMode == BleMode.OFF -> "Off"
+                        else -> "BLE 1M"
+                    },
+                    active = normalBleActive,
+                    statusLabel = when {
+                        normalBleActive -> "On"
+                        state.bleMode == BleMode.OFF -> "Off"
+                        else -> "Standby"
+                    },
+                    icon = Icons.Default.Bluetooth,
+                    onClick = {
+                        if (state.bleStatus == BleRadioStatus.PERMISSION_REQUIRED) {
+                            radioPermissionLauncher.launch(radioPermissions)
+                        } else {
+                            onToggleNormalBle()
+                        }
+                    },
+                    modifier = Modifier.weight(1f).testTag("radio_tile_normal_ble")
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RadioTile(
                     title = "Long-range BLE",
                     subtitle = when {
                         state.bleStatus == BleRadioStatus.PERMISSION_REQUIRED -> "Permission needed"
                         state.bleStatus == BleRadioStatus.BLUETOOTH_DISABLED -> "Bluetooth is off"
-                        state.longRangeBleEnabled && state.bleCapabilities.codedPhySupported -> "Coded PHY active"
-                        state.longRangeBleEnabled -> "Extended scan"
-                        else -> "Standard BLE"
+                        state.bleStatus == BleRadioStatus.UNSUPPORTED -> "Not supported"
+                        state.bleMode == BleMode.LONG_RANGE && state.bleCapabilities.codedPhySupported -> "Coded PHY active"
+                        state.bleMode == BleMode.LONG_RANGE -> "Extended scan"
+                        state.bleCapabilities.codedPhySupported -> "Coded PHY ready"
+                        else -> "Extended scan"
                     },
-                    active = state.longRangeBleEnabled,
+                    active = longRangeBleActive,
+                    statusLabel = when {
+                        longRangeBleActive -> "On"
+                        state.bleMode == BleMode.OFF -> "Off"
+                        else -> "Standby"
+                    },
                     icon = Icons.Default.Sensors,
                     onClick = {
                         if (state.bleStatus == BleRadioStatus.PERMISSION_REQUIRED) {
@@ -177,9 +218,6 @@ fun MeshRadarScreen(
                     },
                     modifier = Modifier.weight(1f).testTag("radio_tile_hyprange")
                 )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val btcActive = state.btClassicEnabled && state.btClassicStatus == BtClassicStatus.ACTIVE
                 RadioTile(
                     title = "Bluetooth Classic",
@@ -201,30 +239,31 @@ fun MeshRadarScreen(
                     },
                     modifier = Modifier.weight(1f).testTag("radio_tile_bt_classic")
                 )
-                val wfdActive = state.wifiDirectEnabled && state.wifiDirectStatus != WifiP2pStatus.STANDBY
-                RadioTile(
-                    title = "Wi-Fi Direct",
-                    subtitle = when (state.wifiDirectStatus) {
-                        WifiP2pStatus.CONNECTED_GROUP_OWNER -> "Hosting group"
-                        WifiP2pStatus.CONNECTED_CLIENT -> "Connected (${state.wifiDirectGroupOwnerIp ?: "P2P"})"
-                        WifiP2pStatus.DISCOVERING -> "${state.wifiDirectPeers.size} nearby"
-                        WifiP2pStatus.PERMISSION_REQUIRED -> "Permission needed"
-                        WifiP2pStatus.WIFI_DISABLED -> "Turn on Wi-Fi"
-                        WifiP2pStatus.UNSUPPORTED -> "Not supported"
-                        WifiP2pStatus.STANDBY -> "Off"
-                    },
-                    active = wfdActive,
-                    icon = Icons.Default.WifiTethering,
-                    onClick = {
-                        if (state.wifiDirectStatus == WifiP2pStatus.PERMISSION_REQUIRED) {
-                            radioPermissionLauncher.launch(radioPermissions)
-                        } else {
-                            onToggleWifiDirect()
-                        }
-                    },
-                    modifier = Modifier.weight(1f).testTag("radio_tile_wifi_direct")
-                )
             }
+            Spacer(modifier = Modifier.height(8.dp))
+            val wfdActive = state.wifiDirectEnabled && state.wifiDirectStatus != WifiP2pStatus.STANDBY
+            RadioTile(
+                title = "Wi-Fi Direct",
+                subtitle = when (state.wifiDirectStatus) {
+                    WifiP2pStatus.CONNECTED_GROUP_OWNER -> "Hosting group"
+                    WifiP2pStatus.CONNECTED_CLIENT -> "Connected (${state.wifiDirectGroupOwnerIp ?: "P2P"})"
+                    WifiP2pStatus.DISCOVERING -> "${state.wifiDirectPeers.size} nearby"
+                    WifiP2pStatus.PERMISSION_REQUIRED -> "Permission needed"
+                    WifiP2pStatus.WIFI_DISABLED -> "Turn on Wi-Fi"
+                    WifiP2pStatus.UNSUPPORTED -> "Not supported"
+                    WifiP2pStatus.STANDBY -> "Off"
+                },
+                active = wfdActive,
+                icon = Icons.Default.WifiTethering,
+                onClick = {
+                    if (state.wifiDirectStatus == WifiP2pStatus.PERMISSION_REQUIRED) {
+                        radioPermissionLauncher.launch(radioPermissions)
+                    } else {
+                        onToggleWifiDirect()
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().testTag("radio_tile_wifi_direct")
+            )
 
             if (state.wifiDirectEnabled) {
                 Spacer(modifier = Modifier.height(10.dp))
@@ -512,7 +551,8 @@ private fun RadioTile(
     active: Boolean,
     icon: ImageVector,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    statusLabel: String = if (active) "On" else "Standby"
 ) {
     Column(
         modifier = modifier
@@ -530,7 +570,7 @@ private fun RadioTile(
         ) {
             Icon(icon, contentDescription = title, tint = if (active) AccentTeal else InkSecondary, modifier = Modifier.size(16.dp))
             Text(
-                text = if (active) "On" else "Standby",
+                text = statusLabel,
                 style = MaterialTheme.typography.labelSmall,
                 color = if (active) AccentTeal else InkMuted
             )

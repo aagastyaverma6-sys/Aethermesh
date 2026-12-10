@@ -219,6 +219,7 @@ fun AetherApp(
                             state = meshState,
                             radioPermissions = viewModel.getRequiredRadioPermissions(),
                             onRadioPermissionsResult = viewModel::onRadioPermissionsResult,
+                            onToggleNormalBle = viewModel::toggleNormalBle,
                             onToggleLongRangeBle = { viewModel.toggleLongRangeBle() },
                             onToggleBtClassic = { viewModel.toggleBtClassic() },
                             onToggleWifiDirect = { viewModel.toggleWifiDirect() },

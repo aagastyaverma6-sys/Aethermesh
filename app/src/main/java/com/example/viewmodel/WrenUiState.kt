@@ -17,6 +17,7 @@ import com.example.mesh.RouteResult
 import com.example.mesh.TacticalPin
 import com.example.mesh.TerminalLogEntry
 import com.example.transport.BleCapabilities
+import com.example.transport.BleMode
 import com.example.transport.BleRadioStatus
 import com.example.transport.BtClassicStatus
 import com.example.transport.DiscoveredWifiDirectPeer
@@ -60,11 +61,13 @@ data class MeshCommandUiState(
     val latestPacketInspection: EncryptedPacketInspection? = null,
     val simulateWrongKey: Boolean = false,
     val bleStatus: BleRadioStatus = BleRadioStatus.PERMISSION_REQUIRED,
+    val bleMode: BleMode = BleMode.NORMAL,
     val bleCapabilities: BleCapabilities = BleCapabilities(
         bleSupported = true,
         codedPhySupported = false,
         extendedAdvSupported = false,
-        hypRangeActive = false
+        hypRangeActive = false,
+        bleMode = BleMode.NORMAL
     ),
     val longRangeBleEnabled: Boolean = false,
     val btClassicEnabled: Boolean = false,
